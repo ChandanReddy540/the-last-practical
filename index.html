@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1a1a16">
-  <meta name="description" content="LAB 07 — An old school computer is still running. One important file is missing. Can you recover it?">
+  <meta name="theme-color" content="#10110e">
+  <meta name="description" content="LAB 07 — An abandoned school computer is still running. One important file is missing.">
   <meta name="color-scheme" content="dark">
   <title>THE LAST PRACTICAL — LAB 07</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,140 +14,249 @@
 </head>
 
 <body>
-  <a class="skip-link" href="#recovery">Skip to recovery system</a>
+<a class="skip-link" href="#recovery">Skip to recovery system</a>
 
-  <div class="crt-shell" id="desktop">
+<div class="crt-shell" id="desktop">
 
-    <!-- SYSTEM HEADER -->
-    <header class="system-header">
-      <div class="system-identity">
-        <span class="system-indicator" aria-hidden="true"></span>
+  <!-- ATMOSPHERIC LAB ENVIRONMENT -->
+  <header class="system-header">
+    <div class="system-identity">
+      <span class="system-indicator" aria-hidden="true"></span>
+      <div>
+        <p class="system-name">EDU-NET <span>LOCAL TERMINAL</span></p>
+        <p class="system-location">SCHOOL NETWORK / LAB 07 / COMPUTER 03</p>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-label">MACHINE STATUS</span>
+      <span class="status-value" id="system-status">SESSION RECOVERED</span>
+    </div>
+
+    <div class="header-clock">
+      <span class="status-label">SYSTEM CLOCK</span>
+      <time id="clock">00:00:00</time>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- OPENING SCENE -->
+    <section class="lab-scene" aria-labelledby="main-title">
+
+      <div class="scene-background" aria-hidden="true">
+        <div class="window-light"></div>
+        <div class="room-shadow"></div>
+        <div class="dust-layer"></div>
+      </div>
+
+      <div class="scene-topline">
+        <span>FACULTY OF COMPUTER SCIENCE</span>
+        <span>BLOCK B / SECOND FLOOR</span>
+        <span>14 MAR 2004</span>
+      </div>
+
+      <div class="scene-heading">
+        <p class="scene-kicker">ARCHIVE LOCATION // UNKNOWN CONNECTION</p>
+        <h1 id="main-title">THE LAST<br><span>PRACTICAL.</span></h1>
+        <p class="scene-description">
+          The school closed years ago.<br>
+          But one computer never switched off.
+        </p>
+      </div>
+
+      <!-- MAIN COMPUTER DESK -->
+      <div class="lab-desk">
+
+        <div class="desk-wall-label">
+          <span>LABORATORY 07</span>
+          <span>COMPUTER NO. 03</span>
+        </div>
+
+        <!-- CRT MONITOR -->
+        <div class="computer-station">
+          <div class="monitor">
+
+            <div class="monitor-top">
+              <span>EDU-NET</span>
+              <span>PERSONAL COMPUTER / 2004</span>
+            </div>
+
+            <div class="monitor-screen">
+              <div class="screen-reflection"></div>
+
+              <div class="screen-content">
+                <p class="screen-brand">EDU-NET SYSTEMS</p>
+                <p class="screen-rule">------------------------------</p>
+                <p class="screen-message">SESSION RECOVERED</p>
+                <p class="screen-warning">ONE FILE IS MISSING.</p>
+                <p class="screen-prompt">
+                  C:\STUDENTS\LAB07\&gt; <span class="cursor">_</span>
+                </p>
+
+                <a class="screen-enter" href="#recovery">
+                  [ ACCESS COMPUTER ]
+                </a>
+              </div>
+
+              <div class="screen-scanline"></div>
+            </div>
+
+            <div class="monitor-bottom">
+              <span>FLAT DISPLAY CONTROL</span>
+              <span class="monitor-power">
+                <i></i> POWER
+              </span>
+            </div>
+
+            <div class="monitor-neck"></div>
+            <div class="monitor-base"></div>
+          </div>
+
+          <!-- KEYBOARD -->
+          <div class="keyboard">
+            <div class="keyboard-top">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="keyboard-keys">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="keyboard-space"></div>
+          </div>
+
+          <!-- MOUSE -->
+          <div class="computer-mouse">
+            <div class="mouse-wheel"></div>
+          </div>
+        </div>
+
+        <!-- DESK OBJECTS -->
+        <div class="desk-object floppy-object" aria-label="A forgotten floppy disk">
+          <span class="object-label">BACKUP DISK</span>
+          <div class="floppy">
+            <div class="floppy-metal"></div>
+            <span>LAB 07</span>
+            <small>14 / 03 / 04</small>
+          </div>
+        </div>
+
+        <div class="desk-object notebook-object">
+          <span class="object-label">STUDENT NOTES</span>
+          <div class="notebook">
+            <div class="notebook-lines"></div>
+            <span>Practical<br>Record</span>
+          </div>
+        </div>
+
+        <div class="desk-object paper-object">
+          <span class="object-label">REMNANT</span>
+          <div class="paper">
+            <span>Don't forget<br>to save...</span>
+            <small>— S07</small>
+          </div>
+        </div>
+
+        <div class="desk-front"></div>
+      </div>
+
+      <div class="scene-caption">
+        <span class="caption-indicator"></span>
+        <p>COMPUTER 03 IS STILL RUNNING.</p>
+        <span class="caption-right">LAST ACTIVITY: 14 MAR 2004</span>
+      </div>
+
+      <a class="enter-system-link" href="#recovery">
+        EXPLORE THE COMPUTER <span>↓</span>
+      </a>
+    </section>
+
+    <!-- STORY INTRODUCTION -->
+    <section class="archive-intro">
+      <div>
+        <p class="micro-label">RECOVERED ENVIRONMENT / 04-C</p>
+        <h2>Someone left something behind.</h2>
+      </div>
+      <p>
+        An incomplete student archive remains on this machine.
+        One final practical is missing. The backup may still exist.
+        The rest is up to you.
+      </p>
+    </section>
+
+    <!-- COMPUTER RECOVERY SYSTEM -->
+    <section id="recovery" class="recovery-main">
+
+      <div class="recovery-heading">
         <div>
-          <p class="system-name">EDU-NET <span>LOCAL TERMINAL</span></p>
-          <p class="system-location">SCHOOL NETWORK / LAB 07 / COMPUTER 03</p>
+          <p class="micro-label">COMPUTER 03 / LOCAL DISK</p>
+          <h2>DISK RECOVERY UTILITY</h2>
         </div>
+        <span class="recovery-version">VERSION 4.04</span>
       </div>
 
-      <div class="header-status">
-        <span class="status-label">SYSTEM STATUS</span>
-        <span class="status-value" id="system-status">SESSION RECOVERED</span>
-      </div>
-
-      <div class="header-clock">
-        <span class="status-label">LOCAL TIME</span>
-        <time id="clock">00:00:00</time>
-      </div>
-    </header>
-
-    <!-- MAIN RECOVERY EXPERIENCE -->
-    <main id="recovery" class="recovery-main">
-
-      <!-- INTRODUCTION -->
-      <section class="boot-intro" aria-labelledby="main-title">
-        <div class="intro-overline">
-          <span>TRANSMISSION 004-C</span>
-          <span class="overline-divider"></span>
-          <span>LOCAL DISK RECOVERY</span>
-        </div>
-
-        <div class="intro-heading">
-          <div>
-            <p class="boot-kicker">BOOT SEQUENCE COMPLETE</p>
-            <h1 id="main-title">THE LAST <span>PRACTICAL</span></h1>
-            <p class="intro-description">
-              This computer was not supposed to be online.
-              Somehow, its last session is still waiting.
-            </p>
-          </div>
-
-          <div class="boot-stamp" aria-label="Archive date 14 March 2004">
-            <span>ARCHIVE DATE</span>
-            <strong>14</strong>
-            <span>MAR 2004</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- MAIN SYSTEM DISPLAY -->
       <section class="system-display" aria-label="Computer recovery environment">
 
-        <!-- DISPLAY TITLE BAR -->
         <div class="display-topbar">
           <div class="display-window-identity">
             <span class="window-symbol" aria-hidden="true">▣</span>
-            <span>DISK RECOVERY UTILITY</span>
-            <span class="display-version">VERSION 4.04</span>
+            <span>LOCAL DISK RECOVERY</span>
+            <span class="display-version">EDU-NET / 2004</span>
           </div>
-
           <div class="display-controls" aria-hidden="true">
-            <span>_</span>
-            <span>□</span>
-            <span>×</span>
+            <span>_</span><span>□</span><span>×</span>
           </div>
         </div>
 
-        <!-- DISPLAY BODY -->
         <div class="display-body">
 
-          <!-- BOOT MESSAGE -->
-          <section class="disk-summary" aria-labelledby="disk-heading">
+          <section class="disk-summary">
             <div class="disk-summary-top">
               <div class="disk-label">
                 <span class="disk-icon" aria-hidden="true">▤</span>
                 <div>
                   <p class="micro-label">ACTIVE VOLUME</p>
-                  <h2 id="disk-heading">LOCAL DISK (C:)</h2>
+                  <h2>LOCAL DISK (C:)</h2>
                 </div>
               </div>
-
               <span class="volume-state">
-                <span class="state-dot"></span>
-                MOUNTED
+                <span class="state-dot"></span> MOUNTED
               </span>
             </div>
 
             <div class="boot-message">
-              <p class="boot-line">
-                <span class="boot-prefix">[ OK ]</span>
-                Disk integrity check completed.
-              </p>
-              <p class="boot-line">
-                <span class="boot-prefix">[ OK ]</span>
-                Student archive detected.
-              </p>
-              <p class="boot-line boot-error">
-                <span class="error-prefix">[ ERR ]</span>
-                FINAL_PROJECT.EXE — FILE NOT FOUND.
-              </p>
+              <p class="boot-line"><span class="boot-prefix">[ OK ]</span> Disk integrity check completed.</p>
+              <p class="boot-line"><span class="boot-prefix">[ OK ]</span> Student archive detected.</p>
+              <p class="boot-line boot-error"><span class="error-prefix">[ ERR ]</span> FINAL_PROJECT.EXE — FILE NOT FOUND.</p>
             </div>
           </section>
 
-          <!-- ERROR NOTICE -->
-          <section class="missing-file-notice" aria-labelledby="missing-heading">
+          <section class="missing-file-notice">
             <div class="error-symbol" aria-hidden="true">!</div>
-
             <div class="missing-copy">
               <p class="micro-label">RECOVERY REQUIRED / ERROR 404</p>
-              <h2 id="missing-heading">ONE FILE IS MISSING.</h2>
+              <h2>ONE FILE IS MISSING.</h2>
               <p>
-                The requested file could not be located in this directory.
+                The requested file could not be located.
                 The remaining student archive is still accessible.
               </p>
             </div>
-
             <div class="error-code">
               <span>ERROR CODE</span>
               <strong>0x00000404</strong>
             </div>
           </section>
 
-          <!-- FILE EXPLORER -->
-          <section class="directory-section" aria-labelledby="directory-heading">
-
+          <!-- DIRECTORY -->
+          <section class="directory-section">
             <div class="section-heading">
               <div>
                 <p class="micro-label">SURVIVING DATA / ROOT DIRECTORY</p>
-                <h2 id="directory-heading">DIRECTORY CONTENTS</h2>
+                <h2>DIRECTORY CONTENTS</h2>
               </div>
               <span class="object-count" id="object-count">05 OBJECTS</span>
             </div>
@@ -157,61 +266,13 @@
               <code id="current-path">C:\STUDENTS\LAB07\</code>
             </div>
 
-            <div class="directory-table" role="group" aria-label="Available files and folders">
-
+            <div class="directory-table">
               <div class="directory-columns" aria-hidden="true">
-                <span>NAME</span>
-                <span>TYPE</span>
-                <span>STATUS</span>
+                <span>NAME</span><span>TYPE</span><span>STATUS</span>
               </div>
 
               <div class="file-list" id="file-list">
-
-                <button class="file-row" type="button" data-file="backup" aria-label="Open BACKUP folder">
-                  <span class="file-name">
-                    <span class="file-icon folder-icon" aria-hidden="true">▣</span>
-                    <span>BACKUP</span>
-                  </span>
-                  <span class="file-type">FOLDER</span>
-                  <span class="file-status available">AVAILABLE</span>
-                </button>
-
-                <button class="file-row" type="button" data-file="readme" aria-label="Open README.TXT">
-                  <span class="file-name">
-                    <span class="file-icon text-icon" aria-hidden="true">▤</span>
-                    <span>README.TXT</span>
-                  </span>
-                  <span class="file-type">TEXT</span>
-                  <span class="file-status available">AVAILABLE</span>
-                </button>
-
-                <button class="file-row" type="button" data-file="practical" aria-label="Open PRACTICAL_01.DOC">
-                  <span class="file-name">
-                    <span class="file-icon document-icon" aria-hidden="true">▧</span>
-                    <span>PRACTICAL_01.DOC</span>
-                  </span>
-                  <span class="file-type">DOCUMENT</span>
-                  <span class="file-status available">AVAILABLE</span>
-                </button>
-
-                <button class="file-row file-missing" type="button" data-file="missing" aria-label="Inspect missing FINAL_PROJECT.EXE">
-                  <span class="file-name">
-                    <span class="file-icon missing-icon" aria-hidden="true">!</span>
-                    <span>FINAL_PROJECT.EXE</span>
-                  </span>
-                  <span class="file-type">EXECUTABLE</span>
-                  <span class="file-status unavailable" id="missing-status">NOT FOUND</span>
-                </button>
-
-                <button class="file-row" type="button" data-file="recycle" aria-label="Open Recycle Bin">
-                  <span class="file-name">
-                    <span class="file-icon recycle-icon" aria-hidden="true">▥</span>
-                    <span>RECYCLE_BIN</span>
-                  </span>
-                  <span class="file-type">FOLDER</span>
-                  <span class="file-status available">AVAILABLE</span>
-                </button>
-
+                <!-- Rows are generated by script.js -->
               </div>
             </div>
 
@@ -222,38 +283,30 @@
             </div>
           </section>
 
-          <!-- LOWER SYSTEM PANELS -->
           <div class="system-panels">
 
-            <!-- SELECTED FILE DETAILS -->
-            <section class="detail-panel" aria-labelledby="detail-heading">
+            <section class="detail-panel">
               <div class="panel-heading">
-                <span class="panel-indicator" aria-hidden="true"></span>
-                <h2 id="detail-heading">OBJECT INFORMATION</h2>
+                <span class="panel-indicator"></span>
+                <h2>OBJECT INFORMATION</h2>
               </div>
-
               <div class="detail-content" id="file-details" aria-live="polite">
                 <p class="detail-placeholder">Select an object to inspect its properties.</p>
               </div>
-
               <div class="panel-actions">
                 <button class="action-button primary-action" id="inspect-button" type="button">
-                  INSPECT SELECTED <span aria-hidden="true">↵</span>
+                  INSPECT SELECTED <span>↵</span>
                 </button>
-                <a class="action-button home-action" href="/">
-                  RETURN HOME <span aria-hidden="true">↗</span>
-                </a>
+                <a class="action-button home-action" href="/">RETURN HOME ↗</a>
               </div>
             </section>
 
-            <!-- RECOVERY LOG -->
-            <section class="log-panel" aria-labelledby="log-heading">
+            <section class="log-panel">
               <div class="panel-heading">
-                <span class="panel-indicator green-indicator" aria-hidden="true"></span>
-                <h2 id="log-heading">SYSTEM RECOVERY LOG</h2>
+                <span class="panel-indicator green-indicator"></span>
+                <h2>SYSTEM RECOVERY LOG</h2>
                 <span class="live-label">LIVE</span>
               </div>
-
               <div class="log-content" id="recovery-log" role="log" aria-live="polite" aria-relevant="additions">
                 <p><time>14:03:01</time> <span class="log-ok">[ OK ]</span> Disk mounted successfully.</p>
                 <p><time>14:03:02</time> <span class="log-ok">[ OK ]</span> Student archive located.</p>
@@ -264,9 +317,8 @@
 
           </div>
 
-          <!-- OPERATOR HELP -->
-          <section class="operator-hint" aria-label="Keyboard instructions">
-            <span class="hint-icon" aria-hidden="true">▸</span>
+          <section class="operator-hint">
+            <span class="hint-icon">▸</span>
             <p>
               <strong>OPERATOR:</strong>
               Use ↑ / ↓ to select an object.
@@ -277,69 +329,56 @@
 
         </div>
 
-        <!-- DISPLAY FOOTER -->
         <div class="display-footer">
           <span>EDU-NET SYSTEMS © 2004</span>
           <span>SESSION ID: LAB07-C03-040314</span>
-          <span id="disk-indicator">DISK ACTIVITY <i aria-hidden="true"></i></span>
+          <span id="disk-indicator">DISK ACTIVITY <i></i></span>
         </div>
-
       </section>
+    </section>
 
-      <!-- BOTTOM STORY MESSAGE -->
-      <section class="closing-note">
-        <span class="note-mark" aria-hidden="true">"</span>
-        <p>
-          Someone left this computer running.
-          Someone expected this project to be found.
-        </p>
-      </section>
+    <!-- CLOSING STORY -->
+    <section class="closing-note">
+      <span class="note-mark">"</span>
+      <p>
+        Some files are lost.<br>
+        Some memories are left behind.
+      </p>
+    </section>
 
-    </main>
+  </main>
 
-    <!-- SYSTEM FOOTER -->
-    <footer class="system-footer">
-      <div class="footer-left">
-        <span class="footer-status-dot"></span>
-        <span>LOCAL TERMINAL / READY</span>
+  <footer class="system-footer">
+    <div class="footer-left">
+      <span class="footer-status-dot"></span>
+      <span>LOCAL TERMINAL / READY</span>
+    </div>
+    <span class="footer-center">NO NETWORK CONNECTION REQUIRED</span>
+    <a href="/" class="footer-home">HOME DIRECTORY ↗</a>
+  </footer>
+
+  <!-- FILE VIEWER / RECOVERY DIALOG -->
+  <div class="modal-overlay" id="system-modal" hidden>
+    <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="modal-symbol">▣</span>
+          <h2 id="modal-title">SYSTEM WINDOW</h2>
+        </div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close window">×</button>
       </div>
 
-      <span class="footer-center">NO NETWORK CONNECTION REQUIRED</span>
+      <div class="modal-content" id="modal-content"></div>
 
-      <a href="/" class="footer-home">HOME DIRECTORY ↗</a>
-    </footer>
-
-    <!-- FILE VIEWER / RECOVERY DIALOG -->
-    <div class="modal-overlay" id="system-modal" hidden>
-      <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-
-        <div class="modal-header">
-          <div>
-            <span class="modal-symbol" aria-hidden="true">▣</span>
-            <h2 id="modal-title">SYSTEM WINDOW</h2>
-          </div>
-          <button class="modal-close" id="modal-close" type="button" aria-label="Close window">×</button>
-        </div>
-
-        <div class="modal-content" id="modal-content">
-          <!-- Content is inserted by script.js -->
-        </div>
-
-        <div class="modal-footer">
-          <button class="modal-button secondary-button" id="modal-back" type="button" hidden>
-            BACK
-          </button>
-          <button class="modal-button primary-button" id="modal-action" type="button">
-            OK
-          </button>
-        </div>
-
-      </section>
-    </div>
-
-    <!-- SCREEN READER ANNOUNCEMENTS -->
-    <div class="visually-hidden" id="announcements" role="status" aria-live="polite" aria-atomic="true"></div>
-
+      <div class="modal-footer">
+        <button class="modal-button secondary-button" id="modal-back" type="button" hidden>BACK</button>
+        <button class="modal-button primary-button" id="modal-action" type="button">OK</button>
+      </div>
+    </section>
   </div>
+
+  <div class="visually-hidden" id="announcements" role="status" aria-live="polite" aria-atomic="true"></div>
+
+</div>
 </body>
 </html>
