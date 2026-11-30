@@ -1,18 +1,28 @@
 
-"use strict";
-
-/* =========================================================
-   THE LAST PRACTICAL
-   LAB 07 — COMPUTER 03
-   Interactive disk recovery system
-========================================================= */
-
 (() => {
-  const $ = (selector, parent = document) =>
-    parent.querySelector(selector);
+  "use strict";
 
-  const $$ = (selector, parent = document) =>
-    [...parent.querySelectorAll(selector)];
+  const $ = (selector) => document.querySelector(selector);
+
+  const elements = {
+    desktop: $("#desktop"),
+    systemStatus: $("#system-status"),
+    clock: $("#clock"),
+    fileList: $("#file-list"),
+    fileDetails: $("#file-details"),
+    currentPath: $("#current-path"),
+    objectCount: $("#object-count"),
+    inspectButton: $("#inspect-button"),
+    recoveryLog: $("#recovery-log"),
+    modal: $("#system-modal"),
+    modalTitle: $("#modal-title"),
+    modalContent: $("#modal-content"),
+    modalClose: $("#modal-close"),
+    modalBack: $("#modal-back"),
+    modalAction: $("#modal-action"),
+    announcements: $("#announcements"),
+    diskIndicator: $("#disk-indicator")
+  };
 
   const state = {
     recovered: false,
@@ -25,28 +35,8 @@
     previousFocus: null,
     modalAction: null,
     modalBackAction: null,
-    recoveryTimer: null
-  };
-
-  const elements = {
-    desktop: $("#desktop"),
-    systemStatus: $("#system-status"),
-    clock: $("#clock"),
-    fileList: $("#file-list"),
-    fileDetails: $("#file-details"),
-    currentPath: $("#current-path"),
-    objectCount: $("#object-count"),
-    inspectButton: $("#inspect-button"),
-    recoveryLog: $("#recovery-log"),
-    missingStatus: $("#missing-status"),
-    modal: $("#system-modal"),
-    modalTitle: $("#modal-title"),
-    modalContent: $("#modal-content"),
-    modalClose: $("#modal-close"),
-    modalBack: $("#modal-back"),
-    modalAction: $("#modal-action"),
-    announcements: $("#announcements"),
-    diskIndicator: $("#disk-indicator")
+    recoveryTimer: null,
+    recoveryProgress: 0
   };
 
   const rootFiles = [
@@ -54,10 +44,9 @@
       id: "backup",
       name: "BACKUP",
       type: "FOLDER",
-      icon: "▣",
+      icon: "▰",
       status: "AVAILABLE",
-      description: "Archived student files",
-      size: "2.4 MB"
+      description: "A surviving backup directory."
     },
     {
       id: "readme",
@@ -65,8 +54,7 @@
       type: "TEXT",
       icon: "▤",
       status: "AVAILABLE",
-      description: "Archive instructions",
-      size: "4 KB"
+      description: "A short note left by the previous user."
     },
     {
       id: "practical",
@@ -74,26 +62,23 @@
       type: "DOCUMENT",
       icon: "▧",
       status: "AVAILABLE",
-      description: "First computer science practical",
-      size: "128 KB"
+      description: "An earlier practical assignment."
     },
     {
       id: "missing",
       name: "FINAL_PROJECT.EXE",
       type: "EXECUTABLE",
-      icon: "!",
+      icon: "▣",
       status: "NOT FOUND",
-      description: "Student 07's final project",
-      size: "UNKNOWN"
+      description: "The missing final practical project."
     },
     {
       id: "recycle",
       name: "RECYCLE_BIN",
       type: "FOLDER",
-      icon: "▥",
+      icon: "▱",
       status: "AVAILABLE",
-      description: "Deleted archive items",
-      size: "3 OBJECTS"
+      description: "Deleted files from this computer."
     }
   ];
 
@@ -101,107 +86,107 @@
     {
       id: "backup-copy",
       name: "FINAL_PROJECT.BAK",
-      type: "BACKUP FILE",
-      icon: "▤",
-      status: "DETECTED",
-      description: "Backup copy of the missing project",
-      size: "2.4 MB"
+      type: "BACKUP",
+      icon: "▣",
+      status: "AVAILABLE",
+      description: "A backup copy of the missing project."
     },
     {
-      id: "backup-note",
+      id: "backup-info",
       name: "RESTORE_INFO.TXT",
       type: "TEXT",
       icon: "▤",
       status: "AVAILABLE",
-      description: "Backup restoration information",
-      size: "2 KB"
+      description: "Instructions left with the backup."
     }
   ];
 
-  let visibleFiles = rootFiles;
+  let currentFiles = rootFiles;
 
-  /* =======================================================
-     CLOCK
-  ======================================================= */
+  /* --------------------------------------------------
+     SYSTEM CLOCK
+  -------------------------------------------------- */
 
   function updateClock() {
     if (!elements.clock) return;
 
-    elements.clock.textContent =
-      new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+    const now = new Date();
+
+    elements.clock.textContent = now.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
   }
 
   updateClock();
   setInterval(updateClock, 1000);
 
-  /* =======================================================
-     SYSTEM HELPERS
-  ======================================================= */
-
-  function announce(message) {
-    if (elements.announcements) {
-      elements.announcements.textContent = message;
-    }
-  }
+  /* --------------------------------------------------
+     SYSTEM STATUS AND ACTIVITY
+  -------------------------------------------------- */
 
   function setSystemStatus(message) {
-    if (elements.systemStatus) {
-      elements.systemStatus.textContent = message;
-    }
-  }
-
-  function writeLog(message, type = "ok") {
-    if (!elements.recoveryLog) return;
-
-    const line = document.createElement("p");
-    const time = document.createElement("time");
-    const status = document.createElement("span");
-    const text = document.createElement("span");
-
-    time.textContent = new Date().toLocaleTimeString("en-GB", {
-      hour12: false
-    });
-
-    const labels = {
-      ok: "[ OK ]",
-      error: "[ ERR ]",
-      warning: "[ ... ]",
-      success: "[DONE]"
-    };
-
-    status.className = {
-      ok: "log-ok",
-      error: "log-error",
-      warning: "log-warning",
-      success: "log-ok"
-    }[type] || "log-ok";
-
-    status.textContent = labels[type] || "[ OK ]";
-    text.textContent = " " + message;
-
-    line.append(time, document.createTextNode(" "), status, text);
-    elements.recoveryLog.appendChild(line);
-
-    while (elements.recoveryLog.children.length > 8) {
-      elements.recoveryLog.firstElementChild.remove();
-    }
-
-    elements.recoveryLog.scrollTop =
-      elements.recoveryLog.scrollHeight;
+    elements.systemStatus.textContent = message;
   }
 
   function setDiskActivity(active) {
     if (!elements.diskIndicator) return;
 
-    elements.diskIndicator.classList.toggle(
-      "disk-working",
-      active
-    );
+    elements.diskIndicator.classList.toggle("disk-working", active);
   }
+
+  function announce(message) {
+    elements.announcements.textContent = "";
+
+    requestAnimationFrame(() => {
+      elements.announcements.textContent = message;
+    });
+  }
+
+  /* --------------------------------------------------
+     RECOVERY LOG
+  -------------------------------------------------- */
+
+  function getTimestamp() {
+    return new Date().toLocaleTimeString("en-GB", {
+      hour12: false
+    });
+  }
+
+  function writeLog(type, message) {
+    const line = document.createElement("p");
+    const time = document.createElement("time");
+    const status = document.createElement("span");
+    const text = document.createTextNode(" " + message);
+
+    time.textContent = getTimestamp();
+
+    const classes = {
+      ok: "log-ok",
+      error: "log-error",
+      warning: "log-warning"
+    };
+
+    const labels = {
+      ok: "[ OK ]",
+      error: "[ ERR ]",
+      warning: "[ ... ]"
+    };
+
+    status.className = classes[type] || "log-warning";
+    status.textContent = labels[type] || "[ ... ]";
+
+    line.append(time, document.createTextNode(" "), status, text);
+
+    elements.recoveryLog.appendChild(line);
+    elements.recoveryLog.scrollTop = elements.recoveryLog.scrollHeight;
+  }
+
+  /* --------------------------------------------------
+     DIRECTORY DATA
+  -------------------------------------------------- */
 
   function getCurrentFiles() {
     return state.currentDirectory === "backup"
@@ -209,87 +194,39 @@
       : rootFiles;
   }
 
-  /* =======================================================
-     FILE DETAILS
-  ======================================================= */
-
-  function showFileDetails(file) {
-    if (!elements.fileDetails || !file) return;
-
-    const statusColor =
-      file.status === "NOT FOUND" ? "var(--warning)" :
-      file.status === "DETECTED" ? "var(--amber)" :
-      "var(--green)";
-
-    elements.fileDetails.replaceChildren();
-
-    const name = document.createElement("p");
-    const type = document.createElement("p");
-    const status = document.createElement("p");
-    const size = document.createElement("p");
-
-    const nameLabel = document.createElement("strong");
-    nameLabel.textContent = "OBJECT: ";
-
-    const typeLabel = document.createElement("strong");
-    typeLabel.textContent = "TYPE: ";
-
-    const statusLabel = document.createElement("strong");
-    statusLabel.textContent = "STATUS: ";
-
-    const sizeLabel = document.createElement("strong");
-    sizeLabel.textContent = "SIZE: ";
-
-    name.append(nameLabel, document.createTextNode(file.name));
-    type.append(typeLabel, document.createTextNode(file.type));
-
-    status.append(
-      statusLabel,
-      document.createTextNode(file.status)
-    );
-
-    size.append(sizeLabel, document.createTextNode(file.size));
-
-    status.style.color = statusColor;
-
-    elements.fileDetails.append(name, type, status, size);
-
-    const description = document.createElement("p");
-    description.textContent = file.description;
-    elements.fileDetails.appendChild(description);
-
-    announce(file.name + " selected. " + file.description);
+  function updateObjectCount() {
+    elements.objectCount.textContent =
+      `${currentFiles.length.toString().padStart(2, "0")} OBJECTS`;
   }
 
-  /* =======================================================
-     DIRECTORY RENDERING
-  ======================================================= */
+  function updateDirectoryPath() {
+    elements.currentPath.textContent =
+      state.currentDirectory === "backup"
+        ? "C:\\STUDENTS\\LAB07\\BACKUP\\"
+        : "C:\\STUDENTS\\LAB07\\";
+  }
 
   function createFileRow(file, index) {
     const button = document.createElement("button");
+
     button.type = "button";
     button.className = "file-row";
-
+    button.dataset.index = String(index);
     button.dataset.file = file.id;
-    button.setAttribute("aria-selected", "false");
-    button.setAttribute("aria-label", `Inspect ${file.name}`);
-
-    if (file.id === "missing") {
-      button.classList.add("file-missing");
-    }
+    button.setAttribute("aria-label", `${file.name}, ${file.type}, ${file.status}`);
 
     const name = document.createElement("span");
     name.className = "file-name";
 
     const icon = document.createElement("span");
     icon.className = "file-icon";
-    icon.textContent = file.icon;
     icon.setAttribute("aria-hidden", "true");
+    icon.textContent = file.icon;
 
-    const label = document.createElement("span");
-    label.textContent = file.name;
+    const filename = document.createElement("span");
+    filename.textContent = file.name;
 
-    name.append(icon, label);
+    name.append(icon, filename);
 
     const type = document.createElement("span");
     type.className = "file-type";
@@ -297,197 +234,180 @@
 
     const status = document.createElement("span");
     status.className = "file-status";
-    status.textContent = file.status;
+    status.textContent =
+      file.id === "missing" && state.recovered
+        ? "RESTORED"
+        : file.status;
 
-    if (file.status === "NOT FOUND") {
-      status.classList.add("unavailable");
-    } else {
-      status.classList.add("available");
+    if (file.id === "missing" && !state.recovered) {
+      status.classList.add("missing");
     }
 
     button.append(name, type, status);
 
     button.addEventListener("click", () => {
       selectFile(index);
-      openSelectedFile();
     });
 
-    button.addEventListener("focus", () => {
-      selectFile(index, false);
+    button.addEventListener("dblclick", () => {
+      selectFile(index);
+      inspectSelectedFile();
     });
 
     return button;
   }
 
   function renderDirectory() {
-    if (!elements.fileList) return;
-
-    visibleFiles = getCurrentFiles();
+    currentFiles = getCurrentFiles();
 
     elements.fileList.replaceChildren();
 
-    visibleFiles.forEach((file, index) => {
-      elements.fileList.appendChild(
-        createFileRow(file, index)
-      );
+    currentFiles.forEach((file, index) => {
+      elements.fileList.appendChild(createFileRow(file, index));
     });
 
-    if (elements.currentPath) {
-      elements.currentPath.textContent =
-        state.currentDirectory === "backup"
-          ? "C:\\STUDENTS\\LAB07\\BACKUP\\"
-          : "C:\\STUDENTS\\LAB07\\";
+    updateObjectCount();
+    updateDirectoryPath();
+
+    if (currentFiles.length > 0) {
+      state.selectedIndex = Math.min(
+        state.selectedIndex,
+        currentFiles.length - 1
+      );
+    } else {
+      state.selectedIndex = 0;
     }
 
-    if (elements.objectCount) {
-      elements.objectCount.textContent =
-        String(visibleFiles.length).padStart(2, "0") +
-        " OBJECTS";
-    }
-
-    state.selectedIndex = 0;
-
-    if (visibleFiles.length) {
-      selectFile(0);
-    }
+    updateSelection();
   }
 
-  function selectFile(index, moveFocus = true) {
-    if (!visibleFiles.length) return;
+  /* --------------------------------------------------
+     FILE SELECTION
+  -------------------------------------------------- */
 
-    index = Math.max(
-      0,
-      Math.min(index, visibleFiles.length - 1)
-    );
+  function selectFile(index) {
+    if (index < 0 || index >= currentFiles.length) return;
 
     state.selectedIndex = index;
-
-    const rows = $$(".file-row", elements.fileList);
-
-    rows.forEach((row, i) => {
-      const selected = i === index;
-
-      row.setAttribute("aria-selected", String(selected));
-
-      if (selected) {
-        row.classList.add("selected");
-      } else {
-        row.classList.remove("selected");
-      }
-    });
-
-    showFileDetails(visibleFiles[index]);
-
-    if (moveFocus && rows[index]) {
-      rows[index].focus();
-    }
+    updateSelection();
   }
 
-  /* =======================================================
-     MODAL SYSTEM
-  ======================================================= */
+  function updateSelection() {
+    const rows = [...elements.fileList.querySelectorAll(".file-row")];
 
-  function openModal({
-    title,
-    content,
-    actionText = "CLOSE",
-    action = closeModal,
-    backText = "BACK",
-    backAction = null
-  }) {
-    if (!elements.modal) return;
+    rows.forEach((row, index) => {
+      const selected = index === state.selectedIndex;
+
+      row.classList.toggle("selected", selected);
+      row.setAttribute("aria-pressed", String(selected));
+    });
+
+    const file = currentFiles[state.selectedIndex];
+
+    if (!file) {
+      elements.fileDetails.innerHTML =
+        '<p class="detail-placeholder">No object selected.</p>';
+      return;
+    }
+
+    showFileDetails(file);
+  }
+
+  function showFileDetails(file) {
+    const status =
+      file.id === "missing" && state.recovered
+        ? "RESTORED"
+        : file.status;
+
+    elements.fileDetails.replaceChildren();
+
+    const name = document.createElement("p");
+    const nameLabel = document.createElement("strong");
+    nameLabel.textContent = "NAME: ";
+    name.append(nameLabel, document.createTextNode(file.name));
+
+    const type = document.createElement("p");
+    const typeLabel = document.createElement("strong");
+    typeLabel.textContent = "TYPE: ";
+    type.append(typeLabel, document.createTextNode(file.type));
+
+    const statusLine = document.createElement("p");
+    const statusLabel = document.createElement("strong");
+    statusLabel.textContent = "STATUS: ";
+    statusLine.append(statusLabel, document.createTextNode(status));
+
+    const description = document.createElement("p");
+    description.textContent = file.description;
+
+    elements.fileDetails.append(name, type, statusLine, description);
+  }
+
+  /* --------------------------------------------------
+     MODAL SYSTEM
+  -------------------------------------------------- */
+
+  function openModal(title, content, actionLabel = "CLOSE", action = null, options = {}) {
+    if (state.recoveryRunning) return;
 
     state.previousFocus = document.activeElement;
     state.modalOpen = true;
-    state.modalAction = action;
-    state.modalBackAction = backAction;
 
     elements.modalTitle.textContent = title;
     elements.modalContent.innerHTML = content;
 
-    elements.modalAction.textContent = actionText;
-    elements.modalAction.disabled = false;
+    elements.modalAction.textContent = actionLabel;
+    elements.modalBack.hidden = !options.backLabel;
 
-    elements.modalBack.hidden = !backAction;
+    elements.modalBack.textContent = options.backLabel || "BACK";
 
-    if (backAction) {
-      elements.modalBack.textContent = backText;
-    }
+    state.modalAction = action;
+    state.modalBackAction = options.backAction || null;
 
     elements.modal.hidden = false;
-    elements.modal.style.display = "grid";
+    document.body.style.overflow = "hidden";
 
-    requestAnimationFrame(() => {
-      elements.modalAction.focus();
-    });
-
-    announce(title + " opened.");
+    elements.modalClose.focus();
   }
 
-  function closeModal() {
-    if (!state.modalOpen || state.recoveryRunning) return;
-
-    elements.modal.hidden = true;
-    elements.modal.style.display = "none";
+  function closeModal(force = false) {
+    if (!state.modalOpen) return;
+    if (state.recoveryRunning && !force) return;
 
     state.modalOpen = false;
+    elements.modal.hidden = true;
+    document.body.style.overflow = "";
+
     state.modalAction = null;
     state.modalBackAction = null;
 
     if (
       state.previousFocus &&
-      state.previousFocus.isConnected
+      typeof state.previousFocus.focus === "function" &&
+      document.contains(state.previousFocus)
     ) {
       state.previousFocus.focus();
+    } else {
+      elements.inspectButton.focus();
     }
-
-    announce("Window closed.");
   }
 
-  function showModalContent({
-    title,
-    content,
-    actionText = "CLOSE",
-    action = closeModal,
-    backAction = null
-  }) {
-    if (!state.modalOpen) {
-      openModal({
-        title,
-        content,
-        actionText,
-        action,
-        backAction
-      });
-      return;
-    }
-
+  function showModalContent(title, content, actionLabel = "CLOSE", action = null) {
     elements.modalTitle.textContent = title;
     elements.modalContent.innerHTML = content;
-
-    elements.modalAction.textContent = actionText;
-    elements.modalAction.disabled = false;
-
-    elements.modalBack.hidden = !backAction;
+    elements.modalAction.textContent = actionLabel;
+    elements.modalBack.hidden = true;
 
     state.modalAction = action;
-    state.modalBackAction = backAction;
-
-    if (backAction) {
-      elements.modalBack.textContent = "BACK";
-    }
-
-    elements.modalAction.focus();
+    state.modalBackAction = null;
   }
 
-  elements.modalClose.addEventListener("click", closeModal);
+  elements.modalClose.addEventListener("click", () => closeModal());
 
   elements.modalAction.addEventListener("click", () => {
-    if (
-      typeof state.modalAction === "function" &&
-      !state.recoveryRunning
-    ) {
+    if (typeof state.modalAction === "function") {
       state.modalAction();
+    } else {
+      closeModal();
     }
   });
 
@@ -497,74 +417,57 @@
     }
   });
 
-  elements.modal.addEventListener("click", event => {
+  elements.modal.addEventListener("click", (event) => {
     if (event.target === elements.modal) {
       closeModal();
     }
   });
 
-  /* =======================================================
+  /* --------------------------------------------------
      FILE VIEWERS
-  ======================================================= */
+  -------------------------------------------------- */
 
   function openReadme() {
-    writeLog("README.TXT opened.");
-
-    openModal({
-      title: "README.TXT — NOTEPAD",
-      content: `
-        <p class="micro-label">LAB 07 / STUDENT ARCHIVE</p>
-        <h3>READ BEFORE SHUTDOWN</h3>
-        <hr>
-        <p><strong>Computer:</strong> 03</p>
-        <p><strong>Archive status:</strong> Incomplete</p>
-        <p><strong>Last known operator:</strong> Student 07</p>
-        <p><strong>Last modified:</strong> 14 March 2004</p>
-        <hr>
-        <p>
-          If the final practical is missing, check the backup
-          directory before attempting to shut down the system.
-        </p>
-        <p>
-          The backup was created before the final lab session.
-        </p>
-        <p>Do not delete the archive.</p>
-        <hr>
-        <p>END OF FILE.</p>
+    openModal(
+      "README.TXT",
       `
-    });
+        <p><strong>EDU-NET / STUDENT ARCHIVE</strong></p>
+        <p>Welcome to Lab 07.</p>
+        <p>This computer belonged to a student who used it for the final practical assignment.</p>
+        <p>The main project file appears to be missing. Some of the original data may still be available in the backup directory.</p>
+        <pre>C:\\STUDENTS\\LAB07\\
+  BACKUP\\
+  README.TXT
+  PRACTICAL_01.DOC
+  FINAL_PROJECT.EXE</pre>
+        <p>If the final project is important, check the backup before leaving.</p>
+        <p><span class="log-ok">SYSTEM NOTE:</span> The archive has not been modified since 14 March 2004.</p>
+      `,
+      "OPEN BACKUP",
+      () => {
+        closeModal();
+        openBackup();
+      }
+    );
   }
 
   function openPractical() {
-    writeLog("PRACTICAL_01.DOC opened.");
-
-    openModal({
-      title: "PRACTICAL_01.DOC — DOCUMENT VIEWER",
-      content: `
-        <p class="micro-label">COMPUTER SCIENCE / PRACTICAL RECORD</p>
-        <h3>STUDENT PRACTICAL</h3>
-        <hr>
-        <p><strong>Student:</strong> Student 07</p>
-        <p><strong>Lab:</strong> 07</p>
-        <p><strong>Exercise:</strong> Final practical project</p>
-        <p><strong>Computer:</strong> 03</p>
-        <hr>
-        <p>
-          The project was almost complete. Only the final
-          executable and documentation remained.
-        </p>
-        <p>
-          I made a backup because the lab computer was
-          shutting down unexpectedly.
-        </p>
-        <p>
-          I hope the copy works. I won't get another chance
-          to finish this.
-        </p>
-        <hr>
-        <p>DOCUMENT END.</p>
+    openModal(
+      "PRACTICAL_01.DOC",
       `
-    });
+        <p><strong>COMPUTER SCIENCE — PRACTICAL RECORD</strong></p>
+        <p>Student ID: 07</p>
+        <p>Laboratory: 07</p>
+        <p>Date: 12 March 2004</p>
+        <hr>
+        <p><strong>Experiment 01:</strong> Introduction to computer programming.</p>
+        <p><strong>Experiment 02:</strong> Basic file handling and directory management.</p>
+        <p><strong>Experiment 03:</strong> Creating and saving an executable project.</p>
+        <hr>
+        <p>Teacher's remark: Good work. Remember to keep a second copy of your final submission.</p>
+        <p><span class="log-warning">Handwritten note:</span> I made a backup. Just in case.</p>
+      `
+    );
   }
 
   function openMissingFile() {
@@ -573,209 +476,249 @@
       return;
     }
 
-    writeLog("FINAL_PROJECT.EXE inspection failed.", "error");
-
-    openModal({
-      title: "FILE NOT FOUND",
-      content: `
-        <div style="text-align:center">
-          <div style="font-size:38px;color:var(--warning)">!</div>
-          <h3 style="color:var(--warning)">404 — FILE MISSING</h3>
-          <p>FINAL_PROJECT.EXE cannot be located.</p>
-          <hr>
-          <p>
-            The directory entry still exists, but its file
-            data is missing from the local disk.
-          </p>
-          <p>
-            A backup directory may contain a recoverable copy.
-          </p>
-        </div>
+    openModal(
+      "FILE NOT FOUND",
       `
-    });
+        <p class="log-error"><strong>ERROR 404 — OBJECT MISSING</strong></p>
+        <p>The requested file could not be opened.</p>
+        <pre>FINAL_PROJECT.EXE
+
+STATUS: NOT FOUND
+LOCATION: C:\\STUDENTS\\LAB07\\</pre>
+        <p>The computer has detected a possible backup copy.</p>
+        <p>Would you like to inspect the backup directory?</p>
+      `,
+      "SEARCH BACKUP",
+      () => {
+        closeModal();
+        openBackup();
+      }
+    );
   }
 
-  /* =======================================================
+  /* --------------------------------------------------
      BACKUP DIRECTORY
-  ======================================================= */
+  -------------------------------------------------- */
 
   function openBackup() {
-    if (state.currentDirectory !== "backup") {
-      state.currentDirectory = "backup";
-      renderDirectory();
+    state.currentDirectory = "backup";
+    state.selectedIndex = 0;
 
-      writeLog("BACKUP directory opened.");
+    renderDirectory();
 
-      setSystemStatus("BACKUP INSPECTION");
+    writeLog("ok", "Backup directory opened.");
+    setSystemStatus("BACKUP DIRECTORY OPEN");
 
-      announce("Backup directory opened. One recoverable file detected.");
-      return;
-    }
+    announce("Backup directory opened.");
 
-    const selected = visibleFiles[state.selectedIndex];
-
-    if (!selected) return;
-
-    if (selected.id === "backup-copy") {
-      inspectBackupCopy();
-    } else if (selected.id === "backup-note") {
-      openBackupNote();
-    }
-  }
-
-  function inspectBackupCopy() {
-    writeLog("FINAL_PROJECT.BAK detected.", "success");
-
-    openModal({
-      title: "FINAL_PROJECT.BAK — BACKUP INSPECTOR",
-      content: `
-        <p class="micro-label">RECOVERABLE DATA DETECTED</p>
-        <h3>BACKUP COPY FOUND</h3>
-        <hr>
-        <p><strong>Filename:</strong> FINAL_PROJECT.BAK</p>
-        <p><strong>Original file:</strong> FINAL_PROJECT.EXE</p>
-        <p><strong>Size:</strong> 2.4 MB</p>
-        <p><strong>Archive date:</strong> 14 March 2004</p>
-        <p><strong>Integrity:</strong> Awaiting verification</p>
-        <hr>
-        <p>
-          A backup copy of the missing project has been found.
-          The system can attempt to restore it to the original
-          directory.
-        </p>
-        <p>Proceed with recovery?</p>
-      `,
-      actionText: "RECOVER FILE",
-      action: startRecovery
+    document.querySelector("#recovery").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
     });
   }
-
-  function openBackupNote() {
-    openModal({
-      title: "RESTORE_INFO.TXT",
-      content: `
-        <p class="micro-label">BACKUP INSTRUCTIONS</p>
-        <h3>RESTORE INFORMATION</h3>
-        <hr>
-        <p>
-          This backup was created before the final lab session.
-        </p>
-        <p>
-          The original executable was saved under the name
-          FINAL_PROJECT.BAK.
-        </p>
-        <p>
-          Restore it to the STUDENTS\\LAB07 directory.
-        </p>
-        <hr>
-        <p>BACKUP SYSTEM / END OF NOTE.</p>
-      `
-    });
-  }
-
-  /* =======================================================
-     DIRECTORY NAVIGATION
-  ======================================================= */
 
   function returnToRoot() {
     state.currentDirectory = "root";
+    state.selectedIndex = 0;
 
     renderDirectory();
 
     setSystemStatus(
-      state.recovered ? "FILE RESTORED" : "SESSION RECOVERED"
+      state.recovered ? "PROJECT RESTORED" : "SESSION RECOVERED"
     );
 
-    writeLog("Returned to C:\\STUDENTS\\LAB07\\");
+    announce("Returned to root directory.");
   }
 
-  /* =======================================================
-     RECOVERY PROCESS
-  ======================================================= */
+  function openBackupCopy() {
+    if (state.recovered) {
+      openModal(
+        "BACKUP VERIFIED",
+        `
+          <p><span class="log-ok"><strong>BACKUP INTEGRITY CHECK PASSED</strong></span></p>
+          <p>The project has already been restored successfully.</p>
+          <p>The backup copy remains available in the archive.</p>
+        `
+      );
+      return;
+    }
+
+    openModal(
+      "FINAL_PROJECT.BAK",
+      `
+        <p><strong>BACKUP FILE DETECTED</strong></p>
+        <pre>FILE: FINAL_PROJECT.BAK
+SIZE: 2.4 MB
+CREATED: 14 MAR 2004
+INTEGRITY: UNKNOWN</pre>
+        <p>This appears to be a backup of the missing final practical project.</p>
+        <p>The computer can attempt to restore the original file from this copy.</p>
+      `,
+      "RESTORE PROJECT",
+      startRecovery,
+      {
+        backLabel: "CANCEL",
+        backAction: () => closeModal()
+      }
+    );
+  }
+
+  function openBackupInfo() {
+    openModal(
+      "RESTORE_INFO.TXT",
+      `
+        <p><strong>BACKUP INSTRUCTIONS</strong></p>
+        <p>To restore the final practical:</p>
+        <p>1. Locate FINAL_PROJECT.BAK.</p>
+        <p>2. Verify the backup file.</p>
+        <p>3. Restore the original project.</p>
+        <hr>
+        <p>There should be enough data left to recover the final submission.</p>
+        <p class="log-warning">Last saved: 14 March 2004.</p>
+      `
+    );
+  }
+
+  /* --------------------------------------------------
+     RECYCLE BIN AND HIDDEN NOTE
+  -------------------------------------------------- */
+
+  function openRecycleBin() {
+    openModal(
+      "RECYCLE_BIN",
+      `
+        <p><strong>DELETED ITEMS / 14 MAR 2004</strong></p>
+        <div class="deleted-file-list">
+          <p>▤ old_homework.doc</p>
+          <p>▤ untitled_project.tmp</p>
+          <p>▤ desktop.ini</p>
+          <button class="action-button" type="button" data-secret>
+            ▤ dont_open.txt
+          </button>
+        </div>
+        <p class="micro-label">4 ITEMS FOUND / 1 UNUSUAL ENTRY</p>
+      `,
+      "CLOSE"
+    );
+  }
+
+  function openSecretNote() {
+    if (!state.secretFound) {
+      state.secretFound = true;
+      writeLog("warning", "Unusual deleted file discovered.");
+      announce("Hidden note discovered.");
+    }
+
+    showModalContent(
+      "DONT_OPEN.TXT",
+      `
+        <p class="log-warning"><strong>RECOVERED DELETED MESSAGE</strong></p>
+        <pre>14 / 03 / 2004
+
+If someone finds this computer...
+
+I know the practical is still here.
+I saved a backup.
+
+But there is something else.
+
+I thought I had deleted it before
+the last day.
+
+Please don't tell anyone.
+
+— Student 07</pre>
+        <p class="log-ok">SECRET FOUND / RECYCLE BIN ENTRY RECOVERED</p>
+      `,
+      "RETURN TO BIN",
+      () => openRecycleBin()
+    );
+  }
+
+  elements.modalContent.addEventListener("click", (event) => {
+    const secretButton = event.target.closest("[data-secret]");
+
+    if (secretButton) {
+      openSecretNote();
+    }
+  });
+
+  /* --------------------------------------------------
+     RECOVERY SEQUENCE
+  -------------------------------------------------- */
 
   function startRecovery() {
     if (state.recovered || state.recoveryRunning) return;
 
     state.recoveryRunning = true;
+    state.recoveryProgress = 0;
 
-    setSystemStatus("RESTORING FILE");
+    setSystemStatus("RESTORING PROJECT");
     setDiskActivity(true);
 
-    writeLog("Recovery process initiated.", "warning");
+    writeLog("warning", "Recovery process initiated.");
+    announce("Project recovery started.");
 
     elements.modalBack.hidden = true;
+    elements.modalClose.disabled = true;
     elements.modalAction.disabled = true;
-    elements.modalAction.textContent = "RECOVERING...";
 
-    elements.modalContent.innerHTML = `
-      <p class="micro-label">LOCAL DISK / RESTORATION PROCESS</p>
-      <h3>RESTORING FINAL_PROJECT.EXE</h3>
-      <p id="recovery-status">Checking backup integrity...</p>
+    showModalContent(
+      "RESTORING PROJECT",
+      `
+        <p><strong>PLEASE WAIT — DO NOT POWER OFF</strong></p>
+        <p>Verifying backup integrity...</p>
+        <div class="recovery-progress-track" style="height:12px;border:1px solid rgba(255,207,123,.4);margin:20px 0;background:#10110e;">
+          <div id="recovery-progress-bar" style="height:100%;width:0%;background:#9dff7a;transition:width .15s;"></div>
+        </div>
+        <p id="recovery-progress-text">0% COMPLETE</p>
+        <pre id="recovery-progress-log">> Initialising recovery utility...</pre>
+      `,
+      "RECOVERING..."
+    );
 
-      <div style="
-        width:100%;
-        height:18px;
-        margin:22px 0 10px;
-        padding:3px;
-        border:1px solid var(--bezel);
-        background:var(--crt-deep);
-      ">
-        <div id="recovery-progress" style="
-          width:0%;
-          height:100%;
-          background:var(--green);
-          transition:width 120ms linear;
-        "></div>
-      </div>
-
-      <p id="recovery-percent" style="color:var(--green)">0%</p>
-      <p id="recovery-log-line">Please wait while the file is reconstructed.</p>
-    `;
-
-    const stages = [
-      [15, "Checking backup integrity..."],
-      [35, "Reading archived data..."],
-      [55, "Reconstructing missing file..."],
-      [75, "Verifying file structure..."],
-      [90, "Restoring original directory..."],
-      [100, "Recovery completed successfully."]
+    const progressMessages = [
+      "Checking backup integrity...",
+      "Reading archived project data...",
+      "Rebuilding directory structure...",
+      "Restoring FINAL_PROJECT.EXE...",
+      "Verifying recovered file..."
     ];
 
-    let value = 0;
-    let stageIndex = 0;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const step = reducedMotion ? 10 : 5;
-    const delay = reducedMotion ? 70 : 100;
+    let messageIndex = 0;
 
     state.recoveryTimer = setInterval(() => {
-      value = Math.min(100, value + step);
+      state.recoveryProgress += 5;
 
-      const currentStage = stages[stageIndex];
+      const bar = $("#recovery-progress-bar");
+      const text = $("#recovery-progress-text");
+      const log = $("#recovery-progress-log");
 
-      if (currentStage && value >= currentStage[0]) {
-        $("#recovery-status").textContent = currentStage[1];
-        stageIndex++;
-
-        writeLog(currentStage[1], "warning");
+      if (bar) {
+        bar.style.width = `${state.recoveryProgress}%`;
       }
 
-      const progress = $("#recovery-progress");
-      const percent = $("#recovery-percent");
+      if (text) {
+        text.textContent = `${state.recoveryProgress}% COMPLETE`;
+      }
 
-      if (progress) progress.style.width = value + "%";
-      if (percent) percent.textContent = value + "%";
+      if (
+        state.recoveryProgress % 20 === 0 &&
+        messageIndex < progressMessages.length
+      ) {
+        if (log) {
+          log.textContent += `\n> ${progressMessages[messageIndex]}`;
+        }
 
-      if (value >= 100) {
+        messageIndex++;
+      }
+
+      if (state.recoveryProgress >= 100) {
         clearInterval(state.recoveryTimer);
         state.recoveryTimer = null;
-
         finishRecovery();
       }
-    }, delay);
+    }, 110);
   }
 
   function finishRecovery() {
@@ -783,298 +726,92 @@
     state.recoveryRunning = false;
 
     setDiskActivity(false);
-    setSystemStatus("FILE RESTORED");
+    setSystemStatus("PROJECT RESTORED");
 
-    writeLog("FINAL_PROJECT.EXE restored successfully.", "success");
-
-    const missingFile = rootFiles.find(
-      file => file.id === "missing"
-    );
+    const missingFile = rootFiles.find(file => file.id === "missing");
 
     if (missingFile) {
       missingFile.status = "RESTORED";
-      missingFile.size = "2.4 MB";
-      missingFile.description = "Recovered from backup";
+      missingFile.description = "The final practical project has been recovered.";
     }
 
-    elements.missingStatus.textContent = "RESTORED";
-    elements.missingStatus.classList.remove("unavailable");
-    elements.missingStatus.classList.add("available");
+    writeLog("ok", "Backup integrity verified.");
+    writeLog("ok", "FINAL_PROJECT.EXE restored successfully.");
+    writeLog("ok", "Directory structure updated.");
 
-    const missingRow = $('[data-file="missing"]');
+    elements.modalClose.disabled = false;
+    elements.modalAction.disabled = false;
 
-    if (missingRow) {
-      missingRow.classList.remove("file-missing");
-      missingRow.setAttribute(
-        "aria-label",
-        "FINAL_PROJECT.EXE — successfully restored"
-      );
+    renderDirectory();
 
-      const status = $(".file-status", missingRow);
+    announce("Final project successfully restored.");
 
-      if (status) {
-        status.textContent = "RESTORED";
-        status.classList.remove("unavailable");
-        status.classList.add("available");
-      }
+    showModalContent(
+      "RECOVERY COMPLETE",
+      `
+        <p class="log-ok"><strong>PROJECT SUCCESSFULLY RESTORED.</strong></p>
+        <pre>FINAL_PROJECT.EXE
 
-      const name = $(".file-name", missingRow);
-
-      if (name) {
-        name.style.color = "var(--green)";
-      }
-    }
-
-    showModalContent({
-      title: "RECOVERY COMPLETE",
-      content: `
-        <div style="text-align:center">
-          <div style="font-size:42px;color:var(--green)">✓</div>
-          <h3 style="color:var(--green)">FILE SUCCESSFULLY RESTORED</h3>
-          <hr>
-          <p><strong>FINAL_PROJECT.EXE</strong></p>
-          <p>2.4 MB — Integrity verified</p>
-          <p>Original directory restored.</p>
-          <hr>
-          <p>The recovered file is ready to open.</p>
-        </div>
+STATUS: RESTORED
+SOURCE: FINAL_PROJECT.BAK
+INTEGRITY: VERIFIED
+RESULT: SUCCESS</pre>
+        <p>The missing file has been recovered.</p>
+        <p>But there is one more thing in this archive...</p>
       `,
-      actionText: "OPEN RECOVERED FILE",
-      action: showFinalMessage
-    });
-
-    announce("Recovery complete. Final project successfully restored.");
-  }
-
-  /* =======================================================
-     RECYCLE BIN / HIDDEN SECRET
-  ======================================================= */
-
-  function openRecycleBin() {
-    writeLog("Recycle Bin opened.");
-
-    openModal({
-      title: "RECYCLE_BIN — DELETED ITEMS",
-      content: `
-        <p class="micro-label">LOCAL DISK / RECYCLE BIN</p>
-        <h3>DELETED OBJECTS</h3>
-        <hr>
-
-        <button class="secret-file" type="button" data-secret="timetable">
-          ▤ old_timetable.doc
-        </button>
-
-        <button class="secret-file" type="button" data-secret="rules">
-          ▤ lab_rules.txt
-        </button>
-
-        <button class="secret-file" type="button" data-secret="hidden">
-          ▤ dont_open.txt
-        </button>
-
-        <hr>
-        <p>3 objects found.</p>
-        <p id="secret-selection" aria-live="polite">
-          Select a deleted file to inspect it.
-        </p>
-      `,
-      actionText: "OPEN SELECTED FILE",
-      action: openSelectedSecret
-    });
-
-    const secretFiles = $$(
-      "[data-secret]",
-      elements.modalContent
+      "OPEN RECOVERED FILE",
+      () => showFinalMessage()
     );
-
-    secretFiles.forEach(button => {
-      button.style.display = "block";
-      button.style.width = "100%";
-      button.style.padding = "10px";
-      button.style.marginBottom = "5px";
-      button.style.border = "1px solid transparent";
-      button.style.background = "transparent";
-      button.style.color = "var(--amber)";
-      button.style.textAlign = "left";
-      button.style.cursor = "pointer";
-
-      button.addEventListener("click", () => {
-        secretFiles.forEach(item => {
-          item.style.background = "transparent";
-          item.style.borderColor = "transparent";
-          item.removeAttribute("aria-pressed");
-        });
-
-        button.style.background =
-          "rgba(255,207,123,0.1)";
-
-        button.style.borderColor = "var(--amber)";
-        button.setAttribute("aria-pressed", "true");
-
-        state.selectedSecret = button.dataset.secret;
-
-        $("#secret-selection").textContent =
-          button.textContent.trim() + " selected.";
-      });
-    });
   }
 
-  function openSelectedSecret() {
-    const selected = state.selectedSecret;
-
-    if (!selected) {
-      $("#secret-selection").textContent =
-        "Select a file before opening it.";
-
-      return;
-    }
-
-    if (selected === "timetable") {
-      showModalContent({
-        title: "old_timetable.doc",
-        content: `
-          <h3>LAB TIMETABLE</h3>
-          <hr>
-          <p>MONDAY — COMPUTER SCIENCE</p>
-          <p>TUESDAY — PRACTICAL SESSION</p>
-          <p>FRIDAY — FINAL PROJECT REVIEW</p>
-          <hr>
-          <p>ARCHIVED DOCUMENT / 2004</p>
-        `,
-        actionText: "CLOSE"
-      });
-
-      return;
-    }
-
-    if (selected === "rules") {
-      showModalContent({
-        title: "lab_rules.txt",
-        content: `
-          <h3>LAB RULES</h3>
-          <hr>
-          <p>1. Do not switch off the computers during practicals.</p>
-          <p>2. Save your work before leaving.</p>
-          <p>3. Keep your personal files in your own directory.</p>
-          <p>4. Do not access another student's archive.</p>
-        `,
-        actionText: "CLOSE"
-      });
-
-      return;
-    }
-
-    if (selected === "hidden") {
-      openSecret();
-    }
-  }
-
-  function openSecret() {
-    state.secretFound = true;
-
-    writeLog("Hidden archive file discovered.", "success");
-
-    showModalContent({
-      title: "dont_open.txt — NOTEPAD",
-      content: `
-        <p class="micro-label">PRIVATE FILE / LAST MODIFIED 14 MAR 2004</p>
-        <h3>YOU FOUND THIS.</h3>
-        <hr>
-        <p>
-          I knew someone might eventually find this computer.
-        </p>
-        <p>
-          I deleted this file because I didn't want anyone
-          reading it.
-        </p>
-        <p>
-          The project was never the important part.
-        </p>
-        <p>
-          Check the backup. I left the real message there.
-        </p>
-        <hr>
-        <p style="text-align:right;color:var(--amber)">
-          — Student 07
-        </p>
-      `,
-      actionText: "CLOSE"
-    });
-  }
-
-  /* =======================================================
+  /* --------------------------------------------------
      FINAL MESSAGE
-  ======================================================= */
+  -------------------------------------------------- */
 
   function showFinalMessage() {
-    if (!state.recovered) {
-      writeLog(
-        "Final message unavailable. Recovery required.",
-        "warning"
-      );
-      return;
-    }
-
     state.finalMessageSeen = true;
 
-    setSystemStatus("SESSION COMPLETE");
+    showModalContent(
+      "FINAL_PROJECT.EXE",
+      `
+        <p class="log-ok"><strong>FILE OPENED SUCCESSFULLY.</strong></p>
+        <pre>STUDENT ARCHIVE
+LAB 07 / COMPUTER 03
 
-    writeLog("Private student message opened.", "success");
-
-    showModalContent({
-      title: "FINAL_MESSAGE.TXT",
-      content: `
-        <p class="micro-label">LAB 07 / PRIVATE STUDENT NOTE</p>
-        <h3>THE LAST PRACTICAL</h3>
+14 MARCH 2004</pre>
+        <p>If you are reading this, you found the backup.</p>
+        <p>I thought I had saved everything before the last day.</p>
+        <p>There is one thing I forgot to delete.</p>
+        <p style="text-align:right;color:#ffcf7b;">— STUDENT 07</p>
         <hr>
-        <p>
-          If you are reading this, you found the backup.
-        </p>
-        <p>
-          I thought I had saved everything before the last day.
-        </p>
-        <p>
-          There is one thing I forgot to delete.
-        </p>
-        <p>
-          This computer was never supposed to be used again.
-        </p>
-        <hr>
-        <p style="text-align:right;color:var(--amber)">
-          — Student 07
-        </p>
-        <p style="color:var(--faint);font-size:10px">
-          END OF ARCHIVE
-        </p>
+        <p class="log-warning">END OF RECOVERED MESSAGE.</p>
       `,
-      actionText: "RETURN TO DIRECTORY",
-      action: () => {
+      "RETURN TO DIRECTORY",
+      () => {
         closeModal();
         returnToRoot();
+        writeLog("ok", "Operator returned to root directory.");
       }
-    });
+    );
+
+    writeLog("warning", "Additional message found in recovered project.");
+    announce("Recovered message opened.");
   }
 
-  /* =======================================================
-     FILE OPENING
-  ======================================================= */
+  /* --------------------------------------------------
+     INSPECT SELECTED FILE
+  -------------------------------------------------- */
 
-  function openSelectedFile() {
-    const file = visibleFiles[state.selectedIndex];
+  function inspectSelectedFile() {
+    if (state.modalOpen || state.recoveryRunning) return;
+
+    const file = currentFiles[state.selectedIndex];
 
     if (!file) return;
 
     switch (file.id) {
       case "backup":
         openBackup();
-        break;
-
-      case "backup-copy":
-        inspectBackupCopy();
-        break;
-
-      case "backup-note":
-        openBackupNote();
         break;
 
       case "readme":
@@ -1090,53 +827,52 @@
         break;
 
       case "recycle":
-        state.selectedSecret = null;
         openRecycleBin();
         break;
 
+      case "backup-copy":
+        openBackupCopy();
+        break;
+
+      case "backup-info":
+        openBackupInfo();
+        break;
+
       default:
-        writeLog("Unknown directory object.", "error");
+        break;
     }
   }
 
-  /* =======================================================
-     KEYBOARD NAVIGATION
-  ======================================================= */
+  elements.inspectButton.addEventListener("click", inspectSelectedFile);
 
-  document.addEventListener("keydown", event => {
+  /* --------------------------------------------------
+     KEYBOARD NAVIGATION
+  -------------------------------------------------- */
+
+  document.addEventListener("keydown", (event) => {
     if (state.modalOpen) {
-      if (event.key === "Escape") {
-        if (!state.recoveryRunning) {
-          event.preventDefault();
-          closeModal();
-        }
+      if (event.key === "Escape" && !state.recoveryRunning) {
+        event.preventDefault();
+        closeModal();
         return;
       }
 
       if (event.key === "Tab") {
-        const focusable = $$(
-          'button:not([disabled]), a[href]:not([tabindex="-1"])',
-          elements.modal
-        ).filter(element => {
-          return !element.hidden &&
-            element.offsetParent !== null;
-        });
+        const focusable = [
+          ...elements.modal.querySelectorAll(
+            'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+          )
+        ].filter(item => !item.hidden);
 
-        if (!focusable.length) return;
+        if (focusable.length === 0) return;
 
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
 
-        if (
-          event.shiftKey &&
-          document.activeElement === first
-        ) {
+        if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
-        } else if (
-          !event.shiftKey &&
-          document.activeElement === last
-        ) {
+        } else if (!event.shiftKey && document.activeElement === last) {
           event.preventDefault();
           first.focus();
         }
@@ -1145,72 +881,144 @@
       return;
     }
 
+    if (state.recoveryRunning) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      selectFile(Math.min(state.selectedIndex + 1, currentFiles.length - 1));
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      selectFile(Math.max(state.selectedIndex - 1, 0));
+    }
+
+    if (event.key === "ArrowRight" || event.key === "Enter") {
+      if (event.key === "ArrowRight" && state.currentDirectory !== "root") {
+        return;
+      }
+
+      event.preventDefault();
+      inspectSelectedFile();
+    }
+
     if (
-      event.target.closest(
-        "input, textarea, select, a, button"
-      )
+      (event.key === "ArrowLeft" || event.key === "Backspace") &&
+      state.currentDirectory === "backup"
     ) {
-      return;
+      event.preventDefault();
+      returnToRoot();
     }
 
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      event.preventDefault();
-
-      selectFile(
-        (state.selectedIndex + 1) % visibleFiles.length
-      );
-    }
-
-    if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      event.preventDefault();
-
-      selectFile(
-        (state.selectedIndex - 1 + visibleFiles.length) %
-          visibleFiles.length
-      );
-    }
-
-    if (event.key === "Enter") {
-      event.preventDefault();
-      openSelectedFile();
-    }
-
-    if (event.key === "Home" && state.currentDirectory === "backup") {
-      event.preventDefault();
+    if (event.key === "Escape" && state.currentDirectory === "backup") {
       returnToRoot();
     }
   });
 
-  /* =======================================================
-     MAIN BUTTONS
-  ======================================================= */
+  /* --------------------------------------------------
+     PHYSICAL LAB OBJECTS
+  -------------------------------------------------- */
 
-  elements.inspectButton.addEventListener("click", () => {
-    openSelectedFile();
-  });
+  function prepareSceneObject(selector, label, handler) {
+    const object = $(selector);
 
-  /* =======================================================
-     INITIALISE SYSTEM
-  ======================================================= */
+    if (!object) return;
+
+    object.setAttribute("role", "button");
+    object.setAttribute("tabindex", "0");
+    object.setAttribute("aria-label", label);
+
+    object.addEventListener("click", handler);
+
+    object.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handler();
+      }
+    });
+  }
+
+  prepareSceneObject(
+    ".floppy-object",
+    "Inspect the forgotten backup disk",
+    () => {
+      openModal(
+        "LAB 07 — BACKUP DISK",
+        `
+          <p><strong>3.5-INCH FLOPPY DISK</strong></p>
+          <pre>LABEL: LAB 07
+DATE: 14 / 03 / 2004
+CONTENTS: UNKNOWN
+CONDITION: AGED</pre>
+          <p>A handwritten label suggests this disk contains a backup of the final practical.</p>
+          <p>The computer may have already copied its contents into the BACKUP directory.</p>
+        `,
+        "INSPECT BACKUP",
+        () => {
+          closeModal();
+          openBackup();
+        }
+      );
+    }
+  );
+
+  prepareSceneObject(
+    ".notebook-object",
+    "Inspect the student's practical notebook",
+    () => {
+      openModal(
+        "STUDENT NOTEBOOK",
+        `
+          <p><strong>PERSONAL PRACTICAL RECORD</strong></p>
+          <pre>LAB 07
+STUDENT: 07
+
+13/03 — Almost finished.
+14/03 — Final changes made.
+14/03 — BACKUP SAVED.
+
+Remember:
+Never trust just one copy.</pre>
+          <p>The last entry is dated the same day the archive stopped changing.</p>
+        `
+      );
+    }
+  );
+
+  prepareSceneObject(
+    ".paper-object",
+    "Inspect the forgotten note on the desk",
+    () => {
+      openModal(
+        "FORGOTTEN PAPER",
+        `
+          <p><strong>A SMALL NOTE LEFT ON THE DESK</strong></p>
+          <pre>Don't forget
+to save...
+
+— S07</pre>
+          <p>It looks like a reminder written before the final practical was submitted.</p>
+        `
+      );
+    }
+  );
+
+  /* --------------------------------------------------
+     INITIALISE
+  -------------------------------------------------- */
 
   function initialise() {
     renderDirectory();
 
     setSystemStatus("SESSION RECOVERED");
+    setDiskActivity(false);
 
-    writeLog("Recovery utility initialised.", "success");
+    writeLog("ok", "Local disk mounted successfully.");
+    writeLog("ok", "Student archive located.");
+    writeLog("error", "Requested file missing.");
+    writeLog("warning", "Awaiting operator input.");
 
-    setDiskActivity(true);
-
-    console.log(
-      "%cTHE LAST PRACTICAL — LAB 07",
-      "color:#ffcf7b;font-weight:bold;font-size:14px"
-    );
-
-    console.log(
-      "%cLocal recovery system initialised.",
-      "color:#9dff7a"
-    );
+    announce("Lab 07 recovery system ready.");
   }
 
   initialise();
